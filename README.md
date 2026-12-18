@@ -1,12 +1,10 @@
 # Watchdog for Java
 
-[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-java/releases/tag/v0.1.1) [![Maven Central pending](https://img.shields.io/badge/Maven%20Central-pending-966100)](#install)
+[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-java/releases/tag/v0.1.1) [![Maven Central v0.1.1](https://img.shields.io/badge/Maven%20Central-v0.1.1-007a5a)](https://central.sonatype.com/artifact/io.watchdog/watchdog-java)
 
 A thread-safe client backed by the JDK HTTP client with blocking and CompletableFuture APIs.
 
 ## Install
-
-Maven Central publication is pending. [Download the v0.1.1 source](https://github.com/watchdogio/watchdog-java/archive/refs/tags/v0.1.1.zip), extract it and run `mvn install` in the extracted directory with Maven 3.9 and JDK 17. For Gradle builds, include `mavenLocal()` in your dependency repositories.
 
 Use JDK 17+. Add the dependency to your Maven project.
 
