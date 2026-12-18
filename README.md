@@ -1,36 +1,67 @@
 # Watchdog for Java
 
-Send a screen view or a custom action to your [Watchdog](https://watchdog.io) site. Each call submits one event and returns the HTTP status. Run the example only after consent and replace the sample values with your public site ID and your own HTTPS endpoint.
+A thread-safe client backed by the JDK HTTP client with blocking and CompletableFuture APIs.
 
-## Set up
+## Install
 
-Copy `Watchdog.java` into the same package as your caller, adding your package declaration. Use Java 17+ and the Maven dependency `org.json:json:20250517`.
+Version 0.1.0 is in preparation. The registry commands below apply after publication. For local testing, see [Development](#development).
 
-Configure [POST /insights](https://watchdog.io/docs/first-party#wire-contract-for-any-server) on your server. Keep the proxy key there. Use a fixed URL from trusted configuration. A native client typically sends no Origin header. For strict websites use a separate app site with relaxed origins. Never invent an Origin.
+Use JDK 17+. Add the dependency to your Maven project.
 
-## Record an event
-
-```java
-var tracker = new Watchdog("https://example.org/insights", "wd_YOUR_SITE_ID");
-int status = tracker.send("SortChanged", "/catalog", java.util.Map.of("sort", "price"));
+```xml
+<dependency>
+  <groupId>io.watchdog</groupId>
+  <artifactId>watchdog-java</artifactId>
+  <version>0.1.0</version>
+</dependency>
 ```
 
-The call blocks and can throw IOException or InterruptedException. Use a background thread.
+For Gradle use `implementation("io.watchdog:watchdog-java:0.1.0")` with Maven Central enabled.
 
-Use `pageview` once per visible screen change. An action like `SortChanged` counts separately and does not extend the five-minute online window. Use stable paths without queries, fragments, user IDs or search terms. Keep labels and properties free of personal data. Watchdog stores them in your archive.
+## Record a view and an action
 
-## Check delivery
+Use your public site ID and your own [first-party HTTPS endpoint](https://watchdog.io/docs/first-party#wire-contract-for-any-server). Keep the proxy key on the server. Run these calls only after consent.
 
-| Result | Meaning |
+```java
+import io.watchdog.analytics.Watchdog;
+import java.io.IOException;
+import java.util.Map;
+
+class Catalog {
+    private final Watchdog client = new Watchdog(
+        "https://example.org/insights", "wd_YOUR_SITE_ID");
+
+    void visible() throws IOException, InterruptedException {
+        int status = client.pageview("/catalog");
+        if (status != 202) System.err.println("Watchdog returned " + status);
+    }
+
+    java.util.concurrent.CompletableFuture<Integer> onSort() {
+        return client.sendAsync("SortChanged", "/catalog", Map.of("sort", "price"));
+    }
+}
+```
+
+Use `pageview` and `send` on a worker thread. The asynchronous method validates arguments immediately, then returns a future. Handle failed futures and restore the interrupt flag if you catch `InterruptedException` without propagating it. Pass string properties and a non-null map, such as `Map.of()` for no properties.
+
+The client is immutable. In Spring applications, create a singleton `@Bean` for the endpoint and inject it through the constructor. Keep event data local to each call. The Maven artifact uses the `io.watchdog.analytics` package, so existing single-file users should add the import above.
+
+## What gets counted
+
+Send one `pageview` per visible screen change. A custom action such as `SortChanged` counts separately and does not extend the five-minute online window. Use stable paths like `/catalog` without queries, fragments or customer IDs. Properties are stored in your archive. Leave personal information out.
+
+Names must be nonblank and fit in 80 UTF-8 bytes. Paths start with `/` and fit in 1,024 bytes. Serialized properties have a 2,048-byte limit. The entire request must fit in 32,768 bytes.
+
+| Result | How to handle it |
 | --- | --- |
-| 202 | Accepted. Look for the path or action in Real-time. |
-| 204 | Discarded. Do not retry. |
-| 400 or 413 | Check JSON, UTF-8 byte limits and field names. |
-| 403 or 404 | Check site, route, server key and origin settings. |
-| Other status or network failure | Delivery is unconfirmed. Avoid automatic retries to prevent duplicates. |
+| 202 | Accepted. Check the screen or action in Real-time. |
+| 204 | Dropped. Do not retry. |
+| 400 or 413 | Check field names, types and UTF-8 sizes. |
+| 403 or 404 | Check your site ID, proxy route, key and origin policy. |
+| Other status or transport failure | Delivery is uncertain. Replaying the event can double count it. |
 
-The [collection guide](https://watchdog.io/docs/native-apps) covers the wire format. These calls represent the device sending them. A backend sending requests on behalf of visitors must follow the [proxy rules](https://watchdog.io/docs/first-party) to preserve visitor attribution.
+Requests describe the device making the call. Native apps usually omit `Origin`. For strict websites, use a separate app site with relaxed origins. Never fabricate an origin. For server-side forwarding, follow the [proxy rules](https://watchdog.io/docs/first-party) to preserve visitor attribution. See the [collection guide](https://watchdog.io/docs/native-apps) for the wire format.
 
-## Test locally
+## Development
 
-With `JSON_JAR` pointing to the org.json JAR, run `javac -cp "$JSON_JAR" *.java` and `java -ea -cp ".:$JSON_JAR" Test`.
+Run `mvn clean verify` with Maven 3.9 and JDK 17. The build runs the offline tests and creates binary, sources and API documentation JARs.
