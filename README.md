@@ -1,12 +1,12 @@
 # Watchdog for Java
 
-[![GitHub v0.1.0](https://img.shields.io/badge/GitHub-v0.1.0-24292f)](https://github.com/watchdogio/watchdog-java/releases/tag/v0.1.0)
+[![GitHub v0.1.1](https://img.shields.io/badge/GitHub-v0.1.1-24292f)](https://github.com/watchdogio/watchdog-java/releases/tag/v0.1.1)
 
 A thread-safe client backed by the JDK HTTP client with blocking and CompletableFuture APIs.
 
 ## Install
 
-[Download the v0.1.0 source](https://github.com/watchdogio/watchdog-java/archive/refs/tags/v0.1.0.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-java/releases/tag/v0.1.0).
+[Download the v0.1.1 source](https://github.com/watchdogio/watchdog-java/archive/refs/tags/v0.1.1.zip) or see [Development](#development) for local setup. For current registry availability, check the [release notes](https://github.com/watchdogio/watchdog-java/releases/tag/v0.1.1).
 
 Use JDK 17+. Add the dependency to your Maven project.
 
@@ -14,11 +14,11 @@ Use JDK 17+. Add the dependency to your Maven project.
 <dependency>
   <groupId>io.watchdog</groupId>
   <artifactId>watchdog-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
-For Gradle use `implementation("io.watchdog:watchdog-java:0.1.0")` with Maven Central enabled.
+For Gradle use `implementation("io.watchdog:watchdog-java:0.1.1")` with Maven Central enabled.
 
 ## Record a view and an action
 
@@ -67,3 +67,7 @@ Requests describe the device making the call. Native apps usually omit `Origin`.
 ## Development
 
 Run `mvn clean verify` with Maven 3.9 and JDK 17. The build runs the offline tests and creates binary, sources and API documentation JARs.
+
+## License
+
+[MIT](https://github.com/watchdogio/watchdog-java/blob/v0.1.1/LICENSE) · Copyright 2026 Watchdog.io
